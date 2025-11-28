@@ -36,8 +36,11 @@ contract L1RewardManager is IL1RewardManager, L2Base{
         __L2Base_init(initialOwner);
     }
 
+    fallback() {
+        depositETHRewardTo();
+    }
+
     function depositETHRewardTo() external payable returns (bool) {
-        payable(address(this)).transfer(msg.value);
         L1RewardBalance += msg.value;
         emit DepositETHRewardTo(msg.sender, msg.value);
         return true;
