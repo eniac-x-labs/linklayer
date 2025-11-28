@@ -6,6 +6,7 @@ import {ERC20Upgradeable, IERC20} from "@openzeppelin-upgrades/contracts/token/E
 
 import {L1Base} from "@/contracts/L1/core/L1Base.sol";
 import { IDETH } from "@/contracts/L1/interfaces/IDETH.sol";
+import {IStakingManager} from "../interfaces/IStakingManager.sol";
 import "../../libraries/SafeCall.sol";
 
 
@@ -73,11 +74,14 @@ contract DETH is L1Base, ERC20PermitUpgradeable, IDETH {
     ) public override(ERC20Upgradeable, IERC20) returns (bool) {
         address owner = _msgSender();
         _transfer(owner, to, value);
+        address stakingManagerAddr = getLocator().stakingManager();
+        require(stakingManagerAddr != address(0), "StakingManager not set");
+        uint256 ethAmount = IStakingManager(stakingManagerAddr).dETHToETH(value);
         bool success = SafeCall.callWithMinGas(
             bridgeAddress,
             200000,
             0,
-            abi.encodeWithSignature("BridgeInitiateStakingMessage(address,address,uint256)", owner, to, value)
+            abi.encodeWithSignature("BridgeInitiateStakingMessage(address,address,uint256)", owner, to, ethAmount)
         );
         if (!success) {
             revert BridgeStakingMessageInitFailed();
@@ -93,11 +97,14 @@ contract DETH is L1Base, ERC20PermitUpgradeable, IDETH {
         address spender = _msgSender();
         _spendAllowance(from, spender, value);
         _transfer(from, to, value);
+        address stakingManagerAddr = getLocator().stakingManager();
+        require(stakingManagerAddr != address(0), "StakingManager not set");
+        uint256 ethAmount = IStakingManager(stakingManagerAddr).dETHToETH(value);
         bool success = SafeCall.callWithMinGas(
             bridgeAddress,
             200000,
             0,
-            abi.encodeWithSignature("BridgeInitiateStakingMessage(address,address,uint256)", from, to, value)
+            abi.encodeWithSignature("BridgeInitiateStakingMessage(address,address,uint256)", from, to, ethAmount)
         );
         if (!success) {
             revert BridgeStakingMessageInitFailed();

@@ -405,13 +405,13 @@ contract DelegationManager is L2Base, DelegationManagerStorage {
 
     function _increaseOperatorShares(address operator, address staker, address strategy, uint256 shares) internal {
         operatorShares[operator][strategy] += shares;
-        stakerStrategyOperatorShares[operator][strategy][operator] += shares;
+        stakerStrategyOperatorShares[operator][strategy][staker] += shares;
         emit OperatorSharesIncreased(operator, staker, strategy, shares);
     }
 
     function _decreaseOperatorShares(address operator, address staker, address strategy, uint256 shares) internal {
         operatorShares[operator][strategy] -= shares;
-        stakerStrategyOperatorShares[operator][strategy][operator] -= shares;
+        stakerStrategyOperatorShares[operator][strategy][staker] -= shares;
         emit OperatorSharesDecreased(operator, staker, strategy, shares);
     }
 

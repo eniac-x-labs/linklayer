@@ -47,4 +47,6 @@ interface IStakingManager is IStakingManagerInitiationRead, IStakingManagerRetur
     event AllocatedETHToUnstakeRequestsManager(uint256 amount);
     event AllocatedETHToDeposits(uint256 amount);
     event ReturnsReceived(uint256 amount);
+
+    function dETHToETH(uint256 dETHAmount) public returns (uint256);
 }
